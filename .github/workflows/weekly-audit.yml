@@ -1,0 +1,123 @@
+name: Weekly audit
+
+# Dependabot handles direct minor/patch updates on Monday and auto-release.yml
+# ships them on Tuesday. This fills the gap: `bun audit fix` can repair
+# vulnerable transitive packages inside the existing ranges, which Dependabot
+# does not do. It runs Wednesday 03:00 Asia/Shanghai (Tuesday 19:00 UTC), after
+# Tuesday's release, so it cannot change what that release shipped.
+
+on:
+  schedule:
+    - cron: '0 19 * * 2' # Wednesday 03:00 Asia/Shanghai
+  workflow_dispatch:
+
+concurrency:
+  group: weekly-audit
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  audit:
+    name: Refresh dependencies and advisories
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      AUDIT_BRANCH: chore/weekly-dependency-refresh
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      # `bun outdated` exits 1 when updates exist, so keep the full report even
+      # in that case. It is captured before `bun audit fix` so the PR describes
+      # what was available at the start of the run.
+      - name: Record outdated packages
+        run: |
+          bun outdated > "$RUNNER_TEMP/bun-outdated.txt" 2>&1 || true
+          {
+            echo '### bun outdated'
+            echo
+            echo '```text'
+            cat "$RUNNER_TEMP/bun-outdated.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # Without --latest, Bun only rewrites the lockfile when a safe version is
+      # already allowed by package.json. Major upgrades stay a human decision.
+      - name: Fix vulnerable ranges
+        run: |
+          bun audit fix > "$RUNNER_TEMP/bun-audit-fix.txt" 2>&1 || true
+          cat "$RUNNER_TEMP/bun-audit-fix.txt"
+
+      - name: Check for changes
+        id: changes
+        run: |
+          if git diff --quiet; then
+            echo "No changes" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git diff --stat | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Verify fixes
+        if: steps.changes.outputs.changed == 'true'
+        run: |
+          bun audit
+          bun run verify
+
+      - name: Open or update pull request
+        if: steps.changes.outputs.changed == 'true'
+        run: |
+          {
+            echo 'Weekly dependency/security audit: `bun audit fix` refreshed'
+            echo 'vulnerable packages that fit their existing semver ranges.'
+            echo 'Major upgrades and `.node-version`/`.bun-version` changes are'
+            echo 'still reviewed by a person.'
+            echo
+            echo '### bun outdated'
+            echo
+            echo '```text'
+            cat "$RUNNER_TEMP/bun-outdated.txt"
+            echo '```'
+            echo
+            echo '### bun audit fix'
+            echo
+            echo '```text'
+            cat "$RUNNER_TEMP/bun-audit-fix.txt"
+            echo '```'
+          } > "$RUNNER_TEMP/pr-body.md"
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m 'chore(deps): weekly dependency and security audit'
+          git push --force origin "HEAD:$AUDIT_BRANCH"
+
+          if number="$(gh pr view "$AUDIT_BRANCH" --json number --jq .number 2>/dev/null)"; then
+            gh pr edit "$number" --body-file "$RUNNER_TEMP/pr-body.md"
+            echo "Updated PR #$number." >> "$GITHUB_STEP_SUMMARY"
+          else
+            url="$(gh pr create --base main --head "$AUDIT_BRANCH" \
+              --title 'chore(deps): weekly dependency and security audit' \
+              --body-file "$RUNNER_TEMP/pr-body.md")"
+            echo "Created $url" >> "$GITHUB_STEP_SUMMARY"
+          fi
