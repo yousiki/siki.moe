@@ -48,7 +48,7 @@
     "@astrojs/check": "^0.9.12",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.1",
-    "@types/bun": "^1.4.4",
+    "@types/bun": "^1.4.5",
     "@typescript/native": "npm:typescript@^7.0.2",
     "eslint": "^10.15.0",
     "eslint-plugin-astro": "^3.2.2",
@@ -61,6 +61,6 @@
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "typescript-eslint": "^8.74.0",
     "vitest": "^5.1.2",
-    "wrangler": "^4.165.0"
+    "wrangler": "^4.168.0"
   }
 }
