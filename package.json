@@ -6,10 +6,10 @@
   "description": "Personal site of Siqi Yang (YouSiki) \u2014 siki.moe",
   "license": "MIT",
   "engines": {
-    "bun": ">=1.4.2",
-    "node": ">=26.10.0"
+    "bun": ">=1.4.5",
+    "node": ">=26.13.1"
   },
-  "packageManager": "bun@1.4.2",
+  "packageManager": "bun@1.4.5",
   "scripts": {
     "dev": "astro dev",
     "build": "bun run cv && astro build && bun run scripts/build-headers.ts",

@@ -56,8 +56,8 @@ blocking path shrinks 7.5×, and phones drop by two thirds.
 
 ## Getting started
 
-Use the versions pinned in `.bun-version` (Bun 1.4.2) and `.node-version`
-(Node.js 26.10.0). CI reads both files. Node follows the latest stable Current
+Use the versions pinned in `.bun-version` (Bun 1.4.5) and `.node-version`
+(Node.js 26.13.1). CI reads both files. Node follows the latest stable Current
 release, including major updates; Bun remains the package manager and script runner.
 
 ```bash
