@@ -222,7 +222,8 @@ Dependency updates ship on their own. Renovate (configured account-wide in
 `yousiki/renovate-config`) merges its pull request once every check on it,
 `verify.yml` included, has passed, major updates and GitHub Actions included.
 Every Tuesday `auto-release.yml` publishes a patch release and deploys it,
-but only if every commit since the latest release was merged by Renovate.
+but only if every commit since the latest release was merged by Renovate
+(commits that only touch docs, `.github/` or `renovate.json` don't count).
 Once a change someone merged by hand is waiting, it
 does nothing, and the next release (which carries the pending updates along) is
 yours to publish.

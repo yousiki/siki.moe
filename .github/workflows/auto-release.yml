@@ -4,7 +4,8 @@ name: Auto release
 #
 # Every Tuesday, after the week's daily Renovate pull requests have been merged
 # by Renovate, this publishes a patch release of `main` — but only when everything
-# since the latest release was merged from Renovate (or Dependabot before it). A change a person merged
+# since the latest release was merged from Renovate (or Dependabot before it),
+# apart from commits that only touch docs, .github/ or renovate.json. A change a person merged
 # is never shipped from here: `main` is allowed to hold work that is not ready
 # for siki.moe yet, so once one is waiting, releasing is back in human hands
 # (and that release carries the pending dependency updates with it).
@@ -50,10 +51,21 @@ jobs:
             echo "Nothing merged since $latest." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          others="$(git log --format='%h %an %s' "$latest..HEAD" | grep -Ev ' (renovate|dependabot)\[bot\] ' || true)"
+          # Commits that only touch docs, CI or Renovate config ship nothing to the
+          # site, so they do not hold a release back either.
+          others=""
+          for c in $commits; do
+            case "$(git log -1 --format=%an "$c")" in
+              'renovate[bot]' | 'dependabot[bot]') continue ;;
+            esac
+            if git diff --name-only "$c^1" "$c" | grep -Evq '^(\.github/|docs/|renovate\.json$|[^/]*\.md$)'; then
+              others="$others$(git log -1 --format='%h %an %s' "$c")"$'\n'
+            fi
+          done
           if [ -n "$others" ]; then
             {
-              echo "Skipped: these commits since $latest were not merged from Renovate,"
+              echo "Skipped: these commits since $latest were not merged from Renovate"
+              echo "and change more than docs or CI,"
               echo "so the next release is left to a person."
               echo
               echo '```'
