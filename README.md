@@ -219,8 +219,9 @@ pull request gets, and `dist/` is built exactly once and handed on as an
 artifact — the bytes that were verified are the bytes that ship.
 
 Dependency updates ship on their own. `ci.yml` merges a Dependabot pull request
-once `verify.yml` passes on it, unless it is a major update or touches GitHub
-Actions; those wait for review. Every Tuesday `auto-release.yml` publishes a
+once `verify.yml` passes on it, major updates included. An update to GitHub
+Actions is merged with the `DEPENDABOT_MERGE_TOKEN` Dependabot secret, since
+`GITHUB_TOKEN` may not change workflows, and waits for review without it. Every Tuesday `auto-release.yml` publishes a
 patch release and deploys it, but only if every commit since the latest release
 was merged from Dependabot. Once a change someone merged by hand is waiting, it
 does nothing, and the next release (which carries the pending updates along) is
