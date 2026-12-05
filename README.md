@@ -96,8 +96,8 @@ Direct dependencies were checked against npm's stable `latest` tags on
 2026-09-28. Astro is 7.3.5, TypeScript is 7.0.2, Vitest is 5.0.2,
 Prettier's Astro plugin is 1.1.0, and Wrangler is 4.142.0. Tailwind CSS 4.3.3
 was already the latest stable release. GitHub Actions dependencies already
-track their latest stable major tags. Dependabot checks packages and Actions
-weekly, on Monday, with related packages grouped into a few pull requests.
+track their latest stable major tags. Renovate checks packages and Actions
+weekly, on Monday: minor and patch updates in one pull request, each major in its own.
 
 TypeScript uses the [official side-by-side setup](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/#running-side-by-side-with-typescript-60):
 `@typescript/native` aliases TypeScript 7 and provides `tsc`; `typescript` aliases
@@ -218,12 +218,12 @@ deploy is gated on the same format, lint, typecheck, test and build run that a
 pull request gets, and `dist/` is built exactly once and handed on as an
 artifact — the bytes that were verified are the bytes that ship.
 
-Dependency updates ship on their own. `ci.yml` merges a Dependabot pull request
-once `verify.yml` passes on it, major updates included. An update to GitHub
-Actions is merged with the `DEPENDABOT_MERGE_TOKEN` Dependabot secret, since
-`GITHUB_TOKEN` may not change workflows, and waits for review without it. Every Tuesday `auto-release.yml` publishes a
-patch release and deploys it, but only if every commit since the latest release
-was merged from Dependabot. Once a change someone merged by hand is waiting, it
+Dependency updates ship on their own. Renovate (configured account-wide in
+`yousiki/renovate-config`) merges its pull request once every check on it,
+`verify.yml` included, has passed, major updates and GitHub Actions included.
+Every Tuesday `auto-release.yml` publishes a patch release and deploys it,
+but only if every commit since the latest release was merged by Renovate.
+Once a change someone merged by hand is waiting, it
 does nothing, and the next release (which carries the pending updates along) is
 yours to publish.
 
