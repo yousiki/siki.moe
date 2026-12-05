@@ -97,7 +97,7 @@ Direct dependencies were checked against npm's stable `latest` tags on
 Prettier's Astro plugin is 1.1.0, and Wrangler is 4.142.0. Tailwind CSS 4.3.3
 was already the latest stable release. GitHub Actions dependencies already
 track their latest stable major tags. Renovate checks packages and Actions
-weekly, on Monday: minor and patch updates in one pull request, each major in its own.
+every morning: minor and patch updates in one pull request, each major in its own.
 
 TypeScript uses the [official side-by-side setup](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/#running-side-by-side-with-typescript-60):
 `@typescript/native` aliases TypeScript 7 and provides `tsc`; `typescript` aliases
