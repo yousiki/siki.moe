@@ -2,9 +2,9 @@ name: Auto release
 
 # Ships the week's dependency updates without anyone having to cut a release.
 #
-# Every Tuesday, after Monday's Dependabot pull requests have been merged by
-# ci.yml, this publishes a patch release of `main` — but only when everything
-# since the latest release was merged from Dependabot. A change a person merged
+# Every Tuesday, after Monday's Renovate pull requests have been merged by
+# Renovate, this publishes a patch release of `main` — but only when everything
+# since the latest release was merged from Renovate (or Dependabot before it). A change a person merged
 # is never shipped from here: `main` is allowed to hold work that is not ready
 # for siki.moe yet, so once one is waiting, releasing is back in human hands
 # (and that release carries the pending dependency updates with it).
@@ -50,10 +50,10 @@ jobs:
             echo "Nothing merged since $latest." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          others="$(git log --format='%h %an %s' "$latest..HEAD" | grep -v ' dependabot\[bot\] ' || true)"
+          others="$(git log --format='%h %an %s' "$latest..HEAD" | grep -Ev ' (renovate|dependabot)\[bot\] ' || true)"
           if [ -n "$others" ]; then
             {
-              echo "Skipped: these commits since $latest were not merged from Dependabot,"
+              echo "Skipped: these commits since $latest were not merged from Renovate,"
               echo "so the next release is left to a person."
               echo
               echo '```'

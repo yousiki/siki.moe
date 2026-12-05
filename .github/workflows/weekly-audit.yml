@@ -1,8 +1,8 @@
 name: Weekly audit
 
-# Dependabot handles direct minor/patch updates on Monday and auto-release.yml
+# Renovate handles direct dependency updates on Monday and auto-release.yml
 # ships them on Tuesday. This fills the gap: `bun audit fix` can repair
-# vulnerable transitive packages inside the existing ranges, which Dependabot
+# vulnerable transitive packages inside the existing ranges, which Renovate
 # does not do. It runs Wednesday 03:00 Asia/Shanghai (Tuesday 19:00 UTC), after
 # Tuesday's release, so it cannot change what that release shipped.
 
