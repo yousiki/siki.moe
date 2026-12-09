@@ -239,7 +239,7 @@ export const profile: Profile = {
       // The org's own name carries the city, so repeating it here would stutter.
       location: 'Japan',
       start: '2025.12',
-      end: 'Present',
+      end: '2026.11',
       detail: 'Multiplayer world models, panoramic video generation, generative game platform.',
     },
     {
