@@ -12,6 +12,9 @@ export default defineConfig([
     '.wrangler/**',
     'test-results/**',
     'screenshots/**',
+    // Vendored verbatim from bilalgursen/liquid-glass; its look depends on exact constants.
+    'src/components/liquid-glass/**',
+    'types/liquid-glass/**',
   ]),
   js.configs.recommended,
   tseslint.configs.recommended,

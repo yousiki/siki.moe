@@ -1,24 +1,48 @@
 ---
+import { getImage } from 'astro:assets';
+
+import avatar from '../assets/avatar.jpg';
+import portrait from '../assets/portrait.jpg';
+import Site from '../components/site/Site';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Contact from '../components/sections/Contact.astro';
-import Hero from '../components/sections/Hero.astro';
-import Interests from '../components/sections/Interests.astro';
-import OpenSource from '../components/sections/OpenSource.astro';
-import Path from '../components/sections/Path.astro';
-import Publications from '../components/sections/Publications.astro';
-import Recognition from '../components/sections/Recognition.astro';
-import Research from '../components/sections/Research.astro';
-import Toolkit from '../components/sections/Toolkit.astro';
+
+/*
+ * The hero photograph fills the viewport, so it is the largest thing the page
+ * downloads. Three widths cover a phone, a laptop and a large display; the
+ * browser picks from `srcset`, and the preload below starts that request from
+ * the first response instead of after the markup around it has been parsed.
+ */
+const WIDTHS = [720, 1080, 1400] as const;
+const renditions = await Promise.all(
+  WIDTHS.map((width) => getImage({ src: portrait, width, format: 'webp', quality: 72 })),
+);
+const srcSet = renditions.map((image, index) => `${image.src} ${WIDTHS[index]}w`).join(', ');
+const largest = renditions[renditions.length - 1]!;
+
+const face = await getImage({ src: avatar, width: 96, height: 96, format: 'webp' });
+
+const photo = {
+  src: largest.src,
+  srcSet,
+  width: portrait.width,
+  height: portrait.height,
+};
 ---
 
 <BaseLayout>
-  <Hero />
-  <Research />
-  <Interests />
-  <Path />
-  <Publications />
-  <Recognition />
-  <Toolkit />
-  <OpenSource />
-  <Contact />
+  <link
+    slot="head"
+    rel="preload"
+    as="image"
+    href={largest.src}
+    imagesrcset={srcSet}
+    imagesizes="100vw"
+    fetchpriority="high"
+  />
+  <Site
+    client:load
+    photo={photo}
+    avatar={face.src}
+    buildDate={new Date().toISOString().slice(0, 10)}
+  />
 </BaseLayout>

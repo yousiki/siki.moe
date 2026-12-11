@@ -30,11 +30,11 @@ const SECTIONS = [
 const settle = async (page: Page): Promise<void> => {
   await page.waitForLoadState('networkidle');
   await page.evaluate(() => document.fonts.ready);
-  // Let the entrance animations and the spike field reach a steady state.
+  // Let the entrance animation finish and the glass draw its first frames.
   await page.waitForTimeout(2200);
 };
 
-/** Scrolls the whole page once so every IntersectionObserver reveal fires. */
+/** Scrolls the whole page once so every glass surface has drawn before the capture. */
 const revealAll = async (page: Page): Promise<void> => {
   await page.evaluate(async () => {
     const step = window.innerHeight * 0.6;
@@ -72,14 +72,6 @@ for (const viewport of VIEWPORTS) {
         fullPage: true,
       });
 
-      if (viewport.name === 'mobile') {
-        await page.locator('[data-menu-toggle]').click();
-        await page.waitForTimeout(700);
-        await page.screenshot({ path: `${OUT}/mobile-${theme}-menu.png` });
-        await page.keyboard.press('Escape');
-        await page.waitForTimeout(500);
-      }
-
       if (viewport.name === 'desktop') {
         await page.goto('/definitely-not-a-page');
         await settle(page);
@@ -95,14 +87,6 @@ for (const viewport of VIEWPORTS) {
           await section.scrollIntoViewIfNeeded();
           await page.waitForTimeout(900);
           await page.screenshot({ path: `${OUT}/section-${id}-${theme}.png` });
-
-          if (id === 'open-source') {
-            await section.locator('.project-rail').evaluate((element) => {
-              element.scrollLeft = element.scrollWidth;
-            });
-            await page.waitForTimeout(500);
-            await page.screenshot({ path: `${OUT}/section-${id}-end-${theme}.png` });
-          }
         }
       }
     });

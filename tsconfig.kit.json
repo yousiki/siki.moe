@@ -1,0 +1,28 @@
+{
+  // Emits declarations for the vendored Liquid Glass kit into `types/liquid-glass/`.
+  // The kit is written against plain `strict`; this project checks itself against
+  // Astro's `strictest`. Rather than loosen that for everything or edit files the
+  // kit asks to be copied verbatim, the site type-checks against these
+  // declarations (see `paths` in tsconfig.json) while Vite bundles the real source.
+  // Regenerate with `bun run kit:types` after updating the kit.
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "verbatimModuleSyntax": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "rootDir": "src/components/liquid-glass",
+    "outDir": "types/liquid-glass",
+    "types": []
+  },
+  "include": ["src/components/liquid-glass/**/*.ts", "src/components/liquid-glass/**/*.tsx"],
+  // Two of the dialog's exported signatures name types it does not export, so no
+  // declaration can be written for it (TS4078). Nothing on the site uses it yet;
+  // drop this line, and see whether upstream has fixed it, the day something does.
+  "exclude": ["src/components/liquid-glass/glass-dialog.tsx"]
+}
