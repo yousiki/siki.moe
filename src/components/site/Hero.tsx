@@ -85,7 +85,22 @@ const LABEL = 'text-[11px] font-semibold tracking-[0.12em] uppercase';
 /* A little clearer than the kit's default card: the blossom should read through. */
 const WIDGET = { tint: 0.5, blur: 5 } as const;
 
-export function Hero({ photo }: { photo: Photo }) {
+interface HeroProps {
+  /** The skyline, for a screen wide enough to hold it. */
+  wide: Photo;
+  /** The tower, for a phone held upright. */
+  tall: Photo;
+  /** The media query that picks `wide`; index.astro preloads by the same one. */
+  wideQuery: string;
+}
+
+/*
+ * Both pictures are dusk-dark, so the words on them are light in either theme:
+ * the theme changes the veil over the photograph, not which way the type reads.
+ */
+const ON_PHOTO = 'text-white';
+
+export function Hero({ wide, tall, wideQuery }: HeroProps) {
   const local = useLocalTime();
   const word = useRotatingWord(profile.rotatingWords);
 
@@ -95,23 +110,26 @@ export function Hero({ photo }: { photo: Photo }) {
       className="hero relative isolate flex min-h-[100svh] flex-col overflow-hidden"
     >
       {/* The wallpaper. Everything glass on this screen is bending this picture. */}
-      <img
-        src={photo.src}
-        srcSet={photo.srcSet}
-        sizes="100vw"
-        width={photo.width}
-        height={photo.height}
-        alt={profile.portrait.alt}
-        fetchPriority="high"
-        decoding="async"
-        className="absolute inset-0 -z-20 size-full object-cover object-[12%_50%] lg:object-[50%_44%]"
-      />
-      {/* Night falls on the photograph in the dark theme; in the light one this is clear. */}
+      <picture>
+        <source media={wideQuery} srcSet={wide.srcSet} sizes="100vw" />
+        <img
+          src={tall.src}
+          srcSet={tall.srcSet}
+          sizes="100vw"
+          width={tall.width}
+          height={tall.height}
+          alt="Tokyo at dusk, with Tokyo Tower lit above the city"
+          fetchPriority="high"
+          decoding="async"
+          className="absolute inset-0 -z-20 size-full object-cover object-[62%_50%] md:object-[50%_22%]"
+        />
+      </picture>
+      {/* Keeps the words legible on the picture; deeper in the dark theme. */}
       <div aria-hidden className="absolute inset-0 -z-10 bg-(image:--photo-veil)" />
-      {/* On a narrow screen the words sit on the branches rather than beside them. */}
+      {/* The phone's picture has bright cloud right where the words sit. */}
       <div
         aria-hidden
-        className="from-paper/70 via-paper/35 absolute inset-x-0 top-0 -z-10 h-[34rem] bg-linear-to-b to-transparent lg:hidden"
+        className="absolute inset-x-0 top-0 -z-10 h-[70%] bg-linear-to-b from-[#0c0e24]/70 via-[#0c0e24]/45 to-transparent md:hidden"
       />
       <div
         aria-hidden
@@ -119,12 +137,12 @@ export function Hero({ photo }: { photo: Photo }) {
       />
 
       <div className="hero__inner container-page grid flex-1 items-start gap-x-10 gap-y-12 lg:grid-cols-[minmax(0,1fr)_23.25rem]">
-        <div className="flex flex-col items-start">
-          <p className="text-muted flex items-center gap-3 text-sm font-medium">
-            <span lang="zh" className="text-ink text-lg tracking-[0.3em]">
+        <div className={`flex flex-col items-start ${ON_PHOTO}`}>
+          <p className="flex items-center gap-3 text-sm font-medium text-white/75">
+            <span lang="zh" className="text-lg tracking-[0.3em] text-white">
               {profile.nameLocal}
             </span>
-            <span aria-hidden className="bg-line-strong h-4 w-px" />
+            <span aria-hidden className="h-4 w-px bg-white/35" />
             <span>{profile.alias}</span>
           </p>
 
@@ -134,18 +152,18 @@ export function Hero({ photo }: { photo: Photo }) {
           </h1>
 
           <div className="hero-intro mt-8 max-w-md">
-            <p className="text-ink/80 text-lg leading-relaxed sm:text-xl">
+            <p className="text-lg leading-relaxed text-white/85 sm:text-xl">
               {profile.role} at the{' '}
               <a
                 href={profile.affiliationHref}
                 target="_blank"
                 rel="noopener"
-                className="link-underline text-ink font-medium"
+                className="link-underline font-medium text-white"
               >
                 Camera Intelligence Lab
               </a>
               , Peking University. I work on{' '}
-              <span key={word} className="word-swap text-accent font-medium">
+              <span key={word} className="word-swap font-medium text-[#ffb3d1]">
                 {word}
               </span>
               .
@@ -251,7 +269,7 @@ export function Hero({ photo }: { photo: Photo }) {
           <GlassCard {...WIDGET} className="col-span-2 p-5">
             <p className={`${LABEL} opacity-60`}>Right now</p>
             <p className="mt-2 text-[15px] leading-snug font-medium">{profile.tagline}</p>
-            <p className="mt-1 text-[13px] opacity-60">{profile.portrait.caption}</p>
+            <p className="mt-1 text-[13px] opacity-60">{profile.location}</p>
           </GlassCard>
         </div>
       </div>

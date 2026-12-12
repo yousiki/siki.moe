@@ -11,6 +11,7 @@ import { toast } from '@/components/liquid-glass/glass-toast';
 
 import { profile, publicationsByYear, SELF, type Publication } from '../../data/profile';
 import { authorSegments, rangeLabel } from '../../utils/text';
+import type { Photo } from './Hero';
 import { Icon } from './icons';
 import { emphasise } from './text';
 
@@ -64,14 +65,51 @@ const VERBS = [
   { verb: 'Generate', hue: 'text-accent-2' },
 ] as const;
 
-export function About() {
+export function About({ portrait }: { portrait: Photo }) {
   return (
     <section id="research" className={SECTION}>
       <Heading index="01" label="Research" title="Light, sampled differently." />
 
-      <p className="text-muted mt-10 max-w-4xl text-2xl leading-snug sm:text-[2rem] sm:leading-[1.3]">
-        {emphasise(lead)}
-      </p>
+      <div className="mt-10 grid items-start gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
+        <div>
+          <p className="text-muted text-2xl leading-snug sm:text-[2rem] sm:leading-[1.3]">
+            {emphasise(lead)}
+          </p>
+
+          <ul className="mt-8 flex flex-wrap gap-2" aria-label="Research areas">
+            {profile.researchAreas.map((area) => (
+              <li key={area} className={CHIP}>
+                {area}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* The frame keeps the photograph's own 2:3, so it crops nothing. */}
+        <figure className="mx-auto w-full max-w-sm lg:max-w-none">
+          <div className="border-line relative isolate aspect-[2/3] overflow-hidden rounded-[28px] border">
+            <img
+              src={portrait.src}
+              srcSet={portrait.srcSet}
+              sizes="(min-width: 1024px) 24rem, (min-width: 640px) 24rem, 88vw"
+              width={portrait.width}
+              height={portrait.height}
+              alt={profile.portrait.alt}
+              loading="lazy"
+              decoding="async"
+              className="absolute inset-0 -z-10 size-full object-cover"
+            />
+            <GlassCard
+              tint={0.4}
+              blur={6}
+              className="absolute inset-x-3 bottom-3 rounded-[20px] px-4 py-3"
+            >
+              <p className="text-sm font-semibold">{profile.name}</p>
+              <p className="mt-0.5 text-xs opacity-65">{profile.portrait.caption}</p>
+            </GlassCard>
+          </div>
+        </figure>
+      </div>
 
       <div className="mt-12 grid gap-4 md:grid-cols-3">
         {threads.map((paragraph, index) => {
@@ -85,14 +123,6 @@ export function About() {
           );
         })}
       </div>
-
-      <ul className="mt-8 flex flex-wrap gap-2" aria-label="Research areas">
-        {profile.researchAreas.map((area) => (
-          <li key={area} className={CHIP}>
-            {area}
-          </li>
-        ))}
-      </ul>
     </section>
   );
 }

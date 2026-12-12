@@ -8,7 +8,7 @@ import { Wallpaper } from './Wallpaper';
 import { About, Code, Contact, Footer, More, Papers, Path } from './sections';
 
 interface SiteProps {
-  photo: Photo;
+  photos: { wide: Photo; tall: Photo; wideQuery: string; portrait: Photo };
   avatar: string;
   buildDate: string;
 }
@@ -20,7 +20,7 @@ const NAVIGATION_LOCK_MS = 900;
  * The whole page, as one tree. It is rendered to HTML at build time, so it reads
  * completely without JavaScript; hydration is what wakes the glass.
  */
-export default function Site({ photo, avatar, buildDate }: SiteProps) {
+export default function Site({ photos, avatar, buildDate }: SiteProps) {
   const [active, setActive] = useState<SectionId | null>(null);
   const lockedUntil = useRef(0);
 
@@ -71,8 +71,8 @@ export default function Site({ photo, avatar, buildDate }: SiteProps) {
 
       <main id="main" className="relative isolate">
         <Wallpaper />
-        <Hero photo={photo} />
-        <About />
+        <Hero wide={photos.wide} tall={photos.tall} wideQuery={photos.wideQuery} />
+        <About portrait={photos.portrait} />
         <Papers />
         <Path />
         <More />

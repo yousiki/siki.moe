@@ -9,11 +9,12 @@ CV in the companion [`resume`](https://github.com/yousiki/resume) repository.
 
 ## The idea
 
-The page is a sheet of **liquid glass over a photograph**. The hero is a
-picture taken under the cherry blossom in Kyoto, and everything on it — the
-navigation, the buttons, a small home screen of widgets — is glass that bends and
-frosts that picture. Below it the wallpaper turns into soft colour read off the
-same photograph: blossom pink, grass green, an overcast blue.
+The page is a sheet of **liquid glass over a photograph**. The hero is Tokyo at
+dusk — the skyline around Tokyo Tower on a wide screen, the tower alone against
+the clouds on a phone — and everything on it — the navigation, the buttons, a
+small home screen of widgets — is glass that bends and frosts that picture. Below
+it the wallpaper turns into soft colour, and the portrait taken under the cherry
+blossom in Kyoto sits beside the research summary in its own upright frame.
 
 The glass is [Liquid Glass UI](https://liquidglass.onemorethink.dev) by Bilal
 Gürşen (MIT): React components drawn by one WebGL2 engine, which paints a picture
@@ -183,8 +184,10 @@ It screenshots the real `/og` route, so the card can never drift from the site.
 ## The LCP element
 
 The hero photograph fills the viewport, so once it arrives it is what Chrome
-times LCP against. It is preloaded from the first response (`imagesrcset`, three
-widths, `fetchpriority="high"`) rather than discovered in the markup.
+times LCP against. It is preloaded from the first response (`imagesrcset`,
+`fetchpriority="high"`) rather than discovered in the markup: two preloads, one
+per picture, each behind the same media query the `<picture>` uses, so a visitor
+only ever downloads the one their screen shows.
 
 Until it arrives, the hero paragraph is the largest thing painted, and its
 entrance is the one animation on the page with a measurable cost. Measured on the
@@ -332,5 +335,10 @@ the modes are alternatives, and running both would double-count.
 
 ## Licence
 
-[MIT](LICENSE) for the code. The written content, photograph, and CV data are
+[MIT](LICENSE) for the code. The written content, portrait, and CV data are
 © Siqi Yang.
+
+The two hero photographs are in the public domain (CC0), from Unsplash by way of
+Wikimedia Commons: the skyline by Kazuend
+(`src/assets/tokyo-dusk.jpg`) and the tower by Leo Rivas-Micoud
+(`src/assets/tokyo-tower.jpg`).

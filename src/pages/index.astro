@@ -1,47 +1,73 @@
 ---
+import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
 
 import avatar from '../assets/avatar.jpg';
 import portrait from '../assets/portrait.jpg';
+import tokyoDusk from '../assets/tokyo-dusk.jpg';
+import tokyoTower from '../assets/tokyo-tower.jpg';
 import Site from '../components/site/Site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 /*
- * The hero photograph fills the viewport, so it is the largest thing the page
- * downloads. Three widths cover a phone, a laptop and a large display; the
- * browser picks from `srcset`, and the preload below starts that request from
- * the first response instead of after the markup around it has been parsed.
+ * The hero is a view of Tokyo, and it fills the viewport, so it is the largest
+ * thing the page downloads. A wide screen and a phone get different pictures
+ * rather than two crops of one: a skyline has nothing to say in a tall frame.
+ * The preloads below carry the same media queries as the `<picture>`, so each
+ * visitor fetches exactly one of them, from the first response.
+ *
+ * Both are public domain (CC0), published on Unsplash before June 2017 and
+ * archived on Wikimedia Commons:
+ *   tokyo-dusk.jpg  — Shiba-koen and Tokyo Tower at dusk, by Kazuend
+ *   tokyo-tower.jpg — Tokyo Tower under a summer cloud, by Leo Rivas-Micoud
  */
-const WIDTHS = [720, 1080, 1400] as const;
-const renditions = await Promise.all(
-  WIDTHS.map((width) => getImage({ src: portrait, width, format: 'webp', quality: 72 })),
-);
-const srcSet = renditions.map((image, index) => `${image.src} ${WIDTHS[index]}w`).join(', ');
-const largest = renditions[renditions.length - 1]!;
+const WIDE_QUERY = '(min-width: 768px)';
+
+const renditions = async (src: ImageMetadata, widths: readonly number[], quality = 72) => {
+  const images = await Promise.all(
+    widths.map((width) => getImage({ src, width, format: 'webp', quality })),
+  );
+  return {
+    src: images[images.length - 1]!.src,
+    srcSet: images.map((image, index) => `${image.src} ${widths[index]}w`).join(', '),
+    width: src.width,
+    height: src.height,
+  };
+};
+
+const wide = await renditions(tokyoDusk, [1280, 1920, 2560]);
+const tall = await renditions(tokyoTower, [640, 960, 1280]);
+const me = await renditions(portrait, [400, 640, 900], 78);
 
 const face = await getImage({ src: avatar, width: 96, height: 96, format: 'webp' });
 
-const photo = {
-  src: largest.src,
-  srcSet,
-  width: portrait.width,
-  height: portrait.height,
-};
+const photos = { wide, tall, wideQuery: WIDE_QUERY, portrait: me };
 ---
 
 <BaseLayout>
-  <link
-    slot="head"
-    rel="preload"
-    as="image"
-    href={largest.src}
-    imagesrcset={srcSet}
-    imagesizes="100vw"
-    fetchpriority="high"
-  />
+  <Fragment slot="head">
+    <link
+      rel="preload"
+      as="image"
+      href={wide.src}
+      imagesrcset={wide.srcSet}
+      imagesizes="100vw"
+      media={WIDE_QUERY}
+      fetchpriority="high"
+    />
+    <link
+      rel="preload"
+      as="image"
+      href={tall.src}
+      imagesrcset={tall.srcSet}
+      imagesizes="100vw"
+      media={`not all and ${WIDE_QUERY}`}
+      fetchpriority="high"
+    />
+  </Fragment>
   <Site
     client:load
-    photo={photo}
+    photos={photos}
     avatar={face.src}
     buildDate={new Date().toISOString().slice(0, 10)}
   />

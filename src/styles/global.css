@@ -48,8 +48,8 @@
 /* ── Palette ─────────────────────────────────────────────────────────────── */
 
 /*
- * The palette is read off the hero photograph — cherry blossom, spring grass, an
- * overcast sky — because the glass has no colour of its own: it bends and frosts
+ * The palette is read off the portrait in the research section — cherry blossom,
+ * spring grass, an overcast sky — because the glass has no colour of its own: it bends and frosts
  * whatever lies behind it. The `--orb-*` colours are that wallpaper for the
  * sections below the photograph.
  */
@@ -103,7 +103,9 @@
   --accent-3: #1d5fa8;
 
   --panel: rgb(255 255 255 / 46%);
-  --photo-veil: none;
+  --photo-veil:
+    linear-gradient(180deg, rgb(12 14 36 / 46%), rgb(12 14 36 / 6%) 46%, rgb(12 14 36 / 0%)),
+    linear-gradient(98deg, rgb(12 14 36 / 50%), rgb(12 14 36 / 0%) 60%);
 
   --orb-pink: rgb(255 143 184 / 78%);
   --orb-peach: rgb(255 190 130 / 70%);
