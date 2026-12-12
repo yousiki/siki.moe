@@ -1,4 +1,7 @@
+import { fileURLToPath } from 'node:url';
+
 import { defineConfig } from 'astro/config';
+import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
@@ -18,6 +21,8 @@ export default defineConfig({
     inlineStylesheets: 'auto',
   },
   integrations: [
+    // The glass controls are React components (see src/components/liquid-glass).
+    react(),
     sitemap({
       // `/og` exists only as a screenshot source for the social card.
       filter: (page) => !page.includes('/og'),
@@ -25,6 +30,10 @@ export default defineConfig({
   ],
   vite: {
     plugins: [tailwindcss()],
+    resolve: {
+      // The vendored Liquid Glass kit is documented against a shadcn-style `@/` alias.
+      alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+    },
     build: {
       cssMinify: 'lightningcss',
     },

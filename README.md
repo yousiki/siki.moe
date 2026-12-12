@@ -9,50 +9,72 @@ CV in the companion [`resume`](https://github.com/yousiki/resume) repository.
 
 ## The idea
 
-The hero backdrop is a **simulated spike camera**. Each cell of a virtual sensor
-grid integrates the light of a slowly drifting illumination field, and fires the
-moment its accumulated charge crosses one unit — the integrate-and-fire behaviour
-of the neuromorphic sensors this site's author writes reconstruction algorithms
-for. Bright regions fire densely, dark regions stay quiet, and the illumination
-becomes visible purely through the statistics of the spikes. It responds to the
-pointer, and it draws exactly one settled frame when the visitor has asked for
-reduced motion.
+The page is a sheet of **liquid glass over a photograph**. The hero is Tokyo at
+dusk — the skyline around Tokyo Tower on a wide screen, the tower alone against
+the clouds on a phone — and everything on it — the navigation, the buttons, a
+small home screen of widgets — is glass that bends and frosts that picture. Below
+it the wallpaper turns into soft colour, and the portrait taken under the cherry
+blossom in Kyoto sits beside the research summary in its own upright frame.
+
+The glass is [Liquid Glass UI](https://liquidglass.onemorethink.dev) by Bilal
+Gürşen (MIT): React components drawn by one WebGL2 engine, which paints a picture
+of the DOM behind each surface and refracts it. It has no npm package — the files
+are copied into `src/components/liquid-glass/` **verbatim**, and the look depends
+on their exact shader constants and spring values, so nothing in that folder is
+edited, formatted or linted here. Customisation goes through props and class
+names only.
+
+Where each piece is used:
+
+| Piece                         | Where                                                                      |
+| ----------------------------- | -------------------------------------------------------------------------- |
+| `GlassTabs`                   | The section bar (its lens follows the scroll) and the filters on each list |
+| `GlassCard`, `GlassBadge`     | The widgets on the photograph and the three research cards                 |
+| `GlassButton`, `…ButtonGroup` | Calls to action, the social row, the CV + theme control                    |
+| `GlassDropdownMenu`           | The three CV editions, out of the bar                                      |
+| `GlassAccordion`              | "After hours"                                                              |
+| `GlassActionButton`, toast    | Copying the email address                                                  |
+| `sweepPage`                   | The theme switch: the page turns behind a band of blossom pink             |
+
+Long content — the publication list, the timeline, the project cards — sits in
+plain frosted panels, as the kit asks: glass is for controls and small cards, not
+for layout boxes.
+
+The simulated spike camera that used to be the hero backdrop now lives only on
+the social card (`/og`).
 
 ## Stack
 
 |           |                                                                                                                                                                                                               |
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Framework | [Astro 7.3](https://astro.build) — fully static output, zero client framework                                                                                                                                 |
+| Framework | [Astro 7](https://astro.build) — fully static output; the page is one React 19 tree, prerendered at build time and hydrated on load                                                                           |
+| Glass     | [Liquid Glass UI](https://liquidglass.onemorethink.dev), vendored; behaviour (keyboard, focus, ARIA) from UI SDK (`@ui-sdk/core`, `@ui-sdk/react`, pinned to the exact beta the kit was built on)             |
 | Styling   | [Tailwind CSS 4](https://tailwindcss.com) with a CSS-variable palette                                                                                                                                         |
-| Animation | [Motion](https://motion.dev), [Lenis](https://lenis.darkroom.engineering), CSS, and a hand-written canvas simulation                                                                                          |
 | Type      | Instrument Serif · Geist · Geist Mono, self-hosted via Fontsource; the italic and CJK faces are subset in-repo                                                                                                |
 | Language  | TypeScript 7 for `.ts` checks, with TypeScript 6 API compatibility for Astro and ESLint — including `astro.config.ts`, `eslint.config.ts` and `prettier.config.ts`. There is no `.js` file in this repository |
 | Runtime   | [Bun 1.4](https://bun.com) for installs, scripts, and the local static server; Node.js 26 for Node-based tools                                                                                                |
 | Tests     | Vitest 5 (units). Playwright is kept for screenshots only — there is no browser suite                                                                                                                         |
 | Hosting   | Cloudflare Workers, assets-only — the custom domain lives in `wrangler.jsonc`                                                                                                                                 |
 
-The page renders and reads completely without JavaScript. What it does ship is
-split along the guards the code already had, so nobody downloads an animation
-library that could not have run for them:
+The page is rendered to HTML at build time, so it reads completely without
+JavaScript: every section, every paper and every link is in the first response.
+What hydration adds is the glass, the filters, the clock and the theme turn.
+Without WebGL2 each component keeps a plain CSS look, and with reduced motion the
+springs stand still.
 
-| Visitor                          | Chunks requested     | gzipped     |
-| -------------------------------- | -------------------- | ----------- |
-| `prefers-reduced-motion: reduce` | entry + spike canvas | **5.9 kB**  |
-| Touch device                     | + Lenis              | **11.3 kB** |
-| Pointer-fine desktop             | + Motion             | 32.5 kB     |
+### Updating the glass kit
 
-These transfer measurements are from the August 2026 build, before the September
-dependency refresh; rerun browser profiling before treating them as current.
+```bash
+# copy src/components/liquid-glass/ from the upstream repository over the folder, then:
+bun run kit:types
+```
 
-The entry module is 3.9 kB; Motion (21.2 kB) and Lenis (5.4 kB) are `import()`ed
-_after_ `hasFinePointer()` and `prefersReducedMotion()` have decided whether they
-can be used at all. Previously both were static imports, which put all 29.0 kB of
-them in the entry module — on the critical path, for every visitor, including the
-ones whose device made them unreachable.
-
-A desktop visitor now transfers slightly _more_ in total (32.5 kB against 31.0 kB),
-because three chunks compress a little worse than one. That is the trade: the
-blocking path shrinks 7.5×, and phones drop by two thirds.
+The kit is written against plain `strict`, and this project checks itself against
+Astro's `strictest`. Rather than loosen that or edit vendored files, the site
+type-checks against generated declarations in `types/liquid-glass/` (see `paths`
+in `tsconfig.json`) while Vite bundles the real source through the `@/` alias.
+`kit:types` regenerates them. Keep `@ui-sdk/core` and `@ui-sdk/react` on the one
+exact version the kit names.
 
 ## Getting started
 
@@ -82,6 +104,7 @@ bun run dev          # http://localhost:4321
 | `bun run assets`       | Regenerate `public/og.png` and the icons              |
 | `bun run cv`           | Pull the CV PDFs into `public/cv/`                    |
 | `bun run fonts:italic` | Rebuild the italic subset after italic text changes   |
+| `bun run kit:types`    | Regenerate declarations for the vendored glass kit    |
 | `bun run verify`       | Everything above that can fail CI, in order           |
 
 Before the first `shots` or `assets` run, which drive a real browser:
@@ -119,12 +142,12 @@ publications, awards, skills, open-source work, links. It is fully typed, and th
 the invariants that the layout quietly depends on — the timeline is
 reverse-chronological, every publication lists the author, every link is absolute
 and HTTPS, equal-contribution asterisks come with a matching note. Adding a paper
-is one object in the `publications` array; set `selected: true` to surface it
-before the "show all" toggle.
+is one object in the `publications` array; set `selected: true` to list it under the
+"Selected" filter.
 
 `profile.cv` lists three CV editions — English, 中文, and the bilingual document —
-rendered by [`CvMenu.astro`](src/components/CvMenu.astro) in both the header and
-the contact section. The site serves its own copies from `public/cv/`, because
+offered from the menu in the bar ([`Nav.tsx`](src/components/site/Nav.tsx)) and
+as three buttons in the contact section. The site serves its own copies from `public/cv/`, because
 the [`resume`](https://github.com/yousiki/resume) repository they are built in is
 private and its release assets 404 for visitors:
 
@@ -149,40 +172,40 @@ It screenshots the real `/og` route, so the card can never drift from the site.
 ## Accessibility and motion
 
 - Single `<h1>`, ordered headings, skip link, visible focus rings.
-- `prefers-reduced-motion: reduce` disables Lenis, the pointer effects, the
-  marquee, the character stagger, and the spike animation; all content renders
-  immediately.
+- The glass canvas is `aria-hidden`; every control underneath is a real button,
+  link or radio group, with keyboard and focus behaviour from UI SDK.
+- `prefers-reduced-motion: reduce` stills the glass springs, the rotating word
+  and the entrance fade, and the theme switches without its sweep.
 - Theme is an explicit choice stored in `localStorage`, resolved by a blocking
   inline script before first paint, and falls back to the OS preference.
-- The full-screen index on narrow viewports traps focus and returns it to its
-  trigger on close.
+- On a phone the section bar becomes a dock at the bottom of the screen, clear of
+  the home indicator.
 
 ## The LCP element
 
-The hero paragraph is the largest thing on the page, so it is what Chrome times
-LCP against — and it is the one element on the site that deliberately does _not_
-use the `data-reveal` scroll animation. Two properties of that rule each cost
-about a second, both measured at 1638 kbps / 150 ms RTT / CPU 4×, median of five
-loads:
+The hero photograph fills the viewport, so once it arrives it is what Chrome
+times LCP against. It is preloaded from the first response (`imagesrcset`,
+`fetchpriority="high"`) rather than discovered in the markup: two preloads, one
+per picture, each behind the same media query the `<picture>` uses, so a visitor
+only ever downloads the one their screen shows.
 
-| Entrance                                | LCP       |
-| --------------------------------------- | --------- |
-| `data-reveal`, 560 ms delay, 0.9 s fade | 2664 ms   |
-| the same with no delay                  | 2516 ms   |
-| CSS animation, `opacity: 0 → 1`         | 2504 ms   |
-| CSS animation, `opacity: 0.35 → 1`      | **= FCP** |
+Until it arrives, the hero paragraph is the largest thing painted, and its
+entrance is the one animation on the page with a measurable cost. Measured on the
+previous design at 1638 kbps / 150 ms RTT / CPU 4×, median of five loads:
+
+| Entrance                           | LCP       |
+| ---------------------------------- | --------- |
+| JS-released reveal, 560 ms delay   | 2664 ms   |
+| CSS animation, `opacity: 0 → 1`    | 2504 ms   |
+| CSS animation, `opacity: 0.35 → 1` | **= FCP** |
 
 Chrome will not accept a fully transparent element as an LCP candidate, so a fade
-from zero defers LCP until the fade has run. That penalty is a flat ~1100 ms — the
-same whether the fade lasts 0.2 s or 0.9 s, and whether the delay is 0 or 560 ms,
-which is why shortening either one barely moved it. Starting at 0.35 keeps the
-element eligible from its first paint and still reads as a fade. `data-reveal` is
-also released by JS, so it waited on the module as well; the replacement is pure
-CSS.
+from zero defers LCP until the fade has run — a flat ~1100 ms, whatever the
+duration. Starting at 0.35 keeps the element eligible from its first paint and
+still reads as a fade. These numbers have not been re-measured since the redesign.
 
-`tests/unit/lcp.test.ts` fails if the element goes back to `data-reveal` or if
-that 0.35 becomes 0 — neither would break the page, or any other test, or the
-build.
+`tests/unit/lcp.test.ts` fails if that 0.35 becomes 0, if the paragraph starts
+waiting on JS, or if the photograph loses its preload.
 
 ## Deployment
 
@@ -312,5 +335,10 @@ the modes are alternatives, and running both would double-count.
 
 ## Licence
 
-[MIT](LICENSE) for the code. The written content, photograph, and CV data are
+[MIT](LICENSE) for the code. The written content, portrait, and CV data are
 © Siqi Yang.
+
+The two hero photographs are in the public domain (CC0), from Unsplash by way of
+Wikimedia Commons: the skyline by Kazuend
+(`src/assets/tokyo-dusk.jpg`) and the tower by Leo Rivas-Micoud
+(`src/assets/tokyo-tower.jpg`).
