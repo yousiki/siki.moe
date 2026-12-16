@@ -4,6 +4,7 @@ import { Image } from 'astro:assets';
 import CvMenu from './CvMenu.astro';
 import Icon from './Icon.astro';
 import avatar from '../assets/avatar.jpg';
+import { cvLinks } from '../data/cv';
 import { profile } from '../data/profile';
 
 interface NavSection {
@@ -161,7 +162,7 @@ const barSections = sections.filter((section) => section.bar);
     <li class="menu__item pt-8" style={`--menu-index:${sections.length}`}>
       <span class="eyebrow block">Curriculum Vitae</span>
       <ul class="mt-4 flex flex-wrap gap-2">
-        {profile.cv.map((edition) => (
+        {cvLinks.map((edition) => (
           <li>
             <a
               href={edition.href}

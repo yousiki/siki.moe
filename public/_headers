@@ -51,7 +51,6 @@
 /*.woff2
   Cache-Control: public, max-age=31536000, immutable
 
-# The CV keeps a stable filename across releases, so it can only be cached for
-# as long as an out-of-date copy is tolerable.
+# Revalidate even when visitors use a bookmarked CV link without a version.
 /cv/*
-  Cache-Control: public, max-age=3600, must-revalidate
+  Cache-Control: public, max-age=0, must-revalidate

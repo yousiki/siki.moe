@@ -8,7 +8,7 @@
  * behaviours the element does not have natively — click-away and Escape.
  */
 import Icon from './Icon.astro';
-import { profile } from '../data/profile';
+import { cvLinks } from '../data/cv';
 
 interface Props {
   /** Unique per instance; the menu is rendered more than once per page. */
@@ -36,7 +36,7 @@ const { id, label = 'CV', align = 'end', size = 'md', class: className } = Astro
   </summary>
 
   <ul class="cv__panel">
-    {profile.cv.map((edition) => (
+    {cvLinks.map((edition) => (
       <li>
         <a href={edition.href} target="_blank" rel="noopener" class="cv__item">
           <span class="cv__label">{edition.label}</span>
