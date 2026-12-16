@@ -6,6 +6,7 @@ import avatar from '../assets/avatar.jpg';
 import portrait from '../assets/portrait.jpg';
 import tokyoDusk from '../assets/tokyo-dusk.jpg';
 import tokyoTower from '../assets/tokyo-tower.jpg';
+import { cvLinks } from '../data/cv';
 import Site from '../components/site/Site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
@@ -69,6 +70,7 @@ const photos = { wide, tall, wideQuery: WIDE_QUERY, portrait: me };
     client:load
     photos={photos}
     avatar={face.src}
+    cv={cvLinks.map(({ id, label, href }) => ({ id, label, href }))}
     buildDate={new Date().toISOString().slice(0, 10)}
   />
 </BaseLayout>

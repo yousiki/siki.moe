@@ -30,7 +30,15 @@ export const SECTIONS = [
 
 export type SectionId = (typeof SECTIONS)[number]['value'];
 
+/** A CV edition as the page links it: `src/data/cv.ts` reads the PDFs, so it cannot run here. */
+export interface CvLink {
+  id: string;
+  label: string;
+  href: string;
+}
+
 interface NavProps {
+  cv: readonly CvLink[];
   avatar: string;
   active: SectionId | null;
   onNavigate: (section: SectionId) => void;
@@ -46,7 +54,7 @@ const OPTIONS = SECTIONS.map(({ value, label }) => ({ value, label }));
 const TRACK =
   'rounded-full border border-line bg-(--panel) shadow-[0_8px_30px_rgb(0_0_0/0.08)] backdrop-blur-2xl backdrop-saturate-150';
 
-export function Nav({ avatar, active, onNavigate }: NavProps) {
+export function Nav({ avatar, cv, active, onNavigate }: NavProps) {
   const { theme, toggle } = useTheme();
   const toLight = theme === 'dark';
 
@@ -98,7 +106,7 @@ export function Nav({ avatar, active, onNavigate }: NavProps) {
                 </GlassButtonGroupItem>
               </GlassButtonGroup>
               <GlassDropdownMenuContent align="end">
-                {profile.cv.map((edition) => (
+                {cv.map((edition) => (
                   <GlassDropdownMenuItem
                     key={edition.id}
                     onSelect={() => window.open(edition.href, '_blank', 'noopener')}
