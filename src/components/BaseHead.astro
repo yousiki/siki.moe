@@ -105,7 +105,7 @@ const personSchema = {
 <meta name="twitter:image" content={ogImage} />
 <meta name="twitter:creator" content="@__yousiki__" />
 
-<meta name="theme-color" content="#08080a" />
+<meta name="theme-color" content="#0e0b13" />
 <meta name="color-scheme" content="dark light" />
 
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -134,24 +134,3 @@ const personSchema = {
     }
   })();
 </script>
-
-{/* Without JS nothing should stay invisible waiting for an observer that never runs. */}
-<noscript>
-  <style>
-    [data-reveal] {
-      opacity: 1 !important;
-      transform: none !important;
-      filter: none !important;
-    }
-    .char {
-      opacity: 1 !important;
-      transform: none !important;
-    }
-    [data-disclosure-panel] .pub--extra {
-      grid-template-rows: minmax(0, 1fr) !important;
-      border-bottom-width: 1px !important;
-      opacity: 1 !important;
-      visibility: visible !important;
-    }
-  </style>
-</noscript>

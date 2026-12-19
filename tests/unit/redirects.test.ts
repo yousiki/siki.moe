@@ -28,13 +28,14 @@ const rules: readonly Rule[] = source
     return { from, to, status };
   });
 
+/** Where the page's sections are written. */
+const SECTIONS_DIR = 'src/components/site';
+
 /** Every `id` a section on the page actually declares. */
 const sectionIds = new Set(
-  readdirSync('src/components/sections')
+  readdirSync(SECTIONS_DIR)
     .flatMap((file) => [
-      ...readFileSync(join('src/components/sections', file), 'utf8').matchAll(
-        /<section[^>]*\sid="([^"]+)"/g,
-      ),
+      ...readFileSync(join(SECTIONS_DIR, file), 'utf8').matchAll(/<section[^>]*\sid="([^"]+)"/g),
     ])
     .map((match) => match[1] as string),
 );

@@ -1,8 +1,5 @@
 ---
 import BaseHead from '../components/BaseHead.astro';
-import Cursor from '../components/Cursor.astro';
-import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
 import { SITE_LOCALE } from '../data/site';
 
 interface Props {
@@ -18,8 +15,9 @@ const { title, description, noindex } = Astro.props;
 <html lang={SITE_LOCALE} data-theme="dark">
   <head>
     <BaseHead title={title} description={description} noindex={noindex} />
+    <slot name="head" />
   </head>
-  <body class="grain antialiased">
+  <body class="antialiased">
     <a
       href="#main"
       class="skip-link bg-raised border-line focus:ring-accent sr-only rounded-full border px-4 py-2 focus:not-sr-only focus:fixed focus:z-100"
@@ -27,18 +25,7 @@ const { title, description, noindex } = Astro.props;
       Skip to content
     </a>
 
-    <Cursor />
-    <Header />
-
-    <main id="main">
-      <slot />
-    </main>
-
-    <Footer />
-
-    <script>
-      import '../scripts/main';
-    </script>
+    <slot />
   </body>
 </html>
 

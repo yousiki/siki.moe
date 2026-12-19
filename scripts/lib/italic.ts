@@ -22,15 +22,19 @@ import { REPO_ROOT } from './cjk';
 
 const SEARCH_DIRS = ['src/components', 'src/pages'];
 
+/** The vendored glass kit sets no display type; its markup is not this site's. */
+const IGNORED_DIRS = new Set(['liquid-glass']);
+
 /**
- * Elements that render in italic: anything carrying Tailwind's `italic` class,
+ * Elements that render in italic: anything carrying Tailwind's `italic` class
+ * (`class` in Astro markup, `className` in the React components),
  * and `<em>`, which `og.astro` styles as the italic half of the name.
  *
  * This is a list of *openings*; `readElement` below walks each one to its
  * matching close, because the interesting cases nest (`hello<span>.</span>`).
  */
 const ITALIC_OPENING =
-  /<(?<tag>[a-zA-Z][\w-]*)(?<attrs>[^>]*\bclass="[^"]*\bitalic\b[^"]*"[^>]*)>|<(?<em>em)\b(?<emAttrs>[^>]*)>/g;
+  /<(?<tag>[a-zA-Z][\w-]*)(?<attrs>[^>]*\bclass(?:Name)?="[^"]*\bitalic\b[^"]*"[^>]*)>|<(?<em>em)\b(?<emAttrs>[^>]*)>/g;
 
 /** `<SplitText text="Siqi" />` renders one `<span>` per character. */
 const SPLIT_TEXT = /<SplitText[^>]*\btext="(?<text>[^"]*)"/g;
@@ -59,13 +63,14 @@ const readElement = (source: string, tag: string, openEnd: number): string => {
   throw new Error(`unclosed <${tag}> while collecting italic text`);
 };
 
-/** Every `.astro` file under the searched directories. */
+/** Every `.astro` and `.tsx` file under the searched directories. */
 const astroFiles = (dir: string): string[] => {
   const found: string[] = [];
   for (const entry of readdirSync(dir)) {
+    if (IGNORED_DIRS.has(entry)) continue;
     const path = join(dir, entry);
     if (statSync(path).isDirectory()) found.push(...astroFiles(path));
-    else if (entry.endsWith('.astro')) found.push(path);
+    else if (/\.(astro|tsx)$/.test(entry)) found.push(path);
   }
   return found;
 };

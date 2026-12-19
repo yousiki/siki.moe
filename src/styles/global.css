@@ -16,6 +16,8 @@
  * it before first paint.
  */
 @custom-variant light ([data-theme='light'] &);
+/* The Liquid Glass kit styles its fallbacks and labels with `dark:`. */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
 @theme {
   /* LXGW WenKai TC sits in every stack, directly behind the Latin face and ahead
@@ -45,50 +47,73 @@
 
 /* ── Palette ─────────────────────────────────────────────────────────────── */
 
+/*
+ * The palette is read off the portrait in the research section — cherry blossom,
+ * spring grass, an overcast sky — because the glass has no colour of its own: it bends and frosts
+ * whatever lies behind it. The `--orb-*` colours are that wallpaper for the
+ * sections below the photograph.
+ */
 :root {
   color-scheme: dark;
 
-  --paper: #08080a;
-  --raised: #101014;
-  --ink: #f3f1ed;
-  --muted: #9b9aa5;
-  /* The quietest text colour, and still text: 4.5:1 against both --paper and
-     --raised (WCAG AA). It used to be #5a5964, at 2.9:1. */
-  --faint: #7d7c87;
-  --line: rgb(255 255 255 / 9%);
-  --line-strong: rgb(255 255 255 / 18%);
+  --paper: #0e0b13;
+  --raised: #1a1622;
+  --ink: #f6f1f4;
+  --muted: #b3abbd;
+  /* The quietest text colour, and still text: 4.5:1 on --paper and --raised. */
+  --faint: #8f879b;
+  --line: rgb(255 255 255 / 10%);
+  --line-strong: rgb(255 255 255 / 20%);
 
-  --accent: #b7a2ff;
-  --accent-2: #6fe7cf;
-  --accent-3: #ffb26b;
+  --accent: #ff9ec4;
+  --accent-2: #8fe3a6;
+  --accent-3: #9cc8ff;
 
-  --glow: rgb(183 162 255 / 22%);
-  --grain-opacity: 0.05;
-  --selection: rgb(183 162 255 / 30%);
+  --panel: rgb(30 25 40 / 46%);
+  --photo-veil: linear-gradient(
+    165deg,
+    rgb(16 9 26 / 78%),
+    rgb(46 14 44 / 52%) 55%,
+    rgb(14 11 19 / 70%)
+  );
 
-  /* Fractal-noise tile used by `.grain`. Inlined so it costs no request. */
-  --grain-url: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --orb-pink: rgb(214 51 132 / 50%);
+  --orb-peach: rgb(232 111 58 / 34%);
+  --orb-green: rgb(47 158 91 / 36%);
+  --orb-sky: rgb(51 112 214 / 44%);
+  --orb-lilac: rgb(132 84 230 / 46%);
+
+  --selection: rgb(255 158 196 / 32%);
 }
 
 [data-theme='light'] {
   color-scheme: light;
 
-  --paper: #f5f3ee;
-  --raised: #fffdf9;
-  --ink: #14131a;
-  --muted: #56545f;
-  /* 4.6:1 on --paper, 5.1:1 on --raised. Previously #9c99a4, at 2.5:1. */
-  --faint: #6f6c77;
-  --line: rgb(20 18 28 / 12%);
-  --line-strong: rgb(20 18 28 / 22%);
+  --paper: #f7f1f1;
+  --raised: #fffbfa;
+  --ink: #1d1822;
+  --muted: #564f5c;
+  /* 4.6:1 on --paper. */
+  --faint: #6f6776;
+  --line: rgb(40 20 40 / 10%);
+  --line-strong: rgb(40 20 40 / 20%);
 
-  --accent: #5a3ded;
-  --accent-2: #0d8f7f;
-  --accent-3: #c2610a;
+  --accent: #c2255c;
+  --accent-2: #1f7a3f;
+  --accent-3: #1d5fa8;
 
-  --glow: rgb(90 61 237 / 14%);
-  --grain-opacity: 0.035;
-  --selection: rgb(90 61 237 / 18%);
+  --panel: rgb(255 255 255 / 46%);
+  --photo-veil:
+    linear-gradient(180deg, rgb(12 14 36 / 46%), rgb(12 14 36 / 6%) 46%, rgb(12 14 36 / 0%)),
+    linear-gradient(98deg, rgb(12 14 36 / 50%), rgb(12 14 36 / 0%) 60%);
+
+  --orb-pink: rgb(255 143 184 / 78%);
+  --orb-peach: rgb(255 190 130 / 70%);
+  --orb-green: rgb(140 220 150 / 66%);
+  --orb-sky: rgb(130 190 255 / 72%);
+  --orb-lilac: rgb(196 160 255 / 70%);
+
+  --selection: rgb(194 37 92 / 18%);
 }
 
 /* ── Base ────────────────────────────────────────────────────────────────── */
@@ -101,21 +126,9 @@
   html {
     -webkit-text-size-adjust: 100%;
     scroll-behavior: smooth;
+    /* The floating bar covers the top of whatever an anchor scrolls to. */
+    scroll-padding-top: 5.5rem;
     text-rendering: optimizeLegibility;
-  }
-
-  /* Lenis drives scrolling itself; native smooth scroll fights it. */
-  html.lenis,
-  html.lenis body {
-    height: auto;
-  }
-
-  html.lenis {
-    scroll-behavior: auto;
-  }
-
-  .lenis.lenis-smooth {
-    scroll-behavior: auto !important;
   }
 
   body {
@@ -126,9 +139,6 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: clip;
-    transition:
-      background-color 0.5s var(--ease-out-quint),
-      color 0.5s var(--ease-out-quint);
   }
 
   ::selection {
@@ -139,7 +149,6 @@
   :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 3px;
-    border-radius: 2px;
   }
 
   a {
@@ -205,50 +214,60 @@
 
 /* ── Components ──────────────────────────────────────────────────────────── */
 
-/* Scroll-reveal: elements start hidden and are released by IntersectionObserver
-   adding `data-revealed`. The no-JS fallback in BaseHead removes the hiding. */
-[data-reveal] {
-  opacity: 0;
-  transform: translate3d(0, 1.75rem, 0);
-  transition:
-    opacity 0.9s var(--ease-out-expo) var(--reveal-delay, 0ms),
-    transform 0.9s var(--ease-out-expo) var(--reveal-delay, 0ms),
-    filter 0.9s var(--ease-out-expo) var(--reveal-delay, 0ms);
-  filter: blur(6px);
-  will-change: opacity, transform;
+/*
+ * A plain panel, not glass: the kit keeps its glass for controls and small cards,
+ * and asks that the boxes holding long content stay ordinary elements. The blur
+ * is only there so the wallpaper reads through it as colour instead of shapes.
+ */
+.panel {
+  border: 1px solid var(--line);
+  border-radius: 1.75rem;
+  background-color: var(--panel);
+  backdrop-filter: blur(28px) saturate(1.5);
+  -webkit-backdrop-filter: blur(28px) saturate(1.5);
 }
 
-[data-reveal][data-revealed] {
-  opacity: 1;
-  transform: none;
-  filter: none;
+/*
+ * One blob of the wallpaper. A radial gradient rather than a blurred disc,
+ * because the glass paints its picture of the page from the DOM and cannot see
+ * CSS filters — a `filter: blur()` orb would look soft on the page and hard
+ * through every rim.
+ */
+.orb {
+  position: absolute;
+  border-radius: 9999px;
+  background-image: radial-gradient(closest-side, var(--orb, var(--orb-pink)), transparent);
+  pointer-events: none;
 }
 
-/* Character-level hero reveal. */
-.char {
-  display: inline-block;
-  opacity: 0;
-  transform: translate3d(0, 0.9em, 0) rotate(4deg);
-  will-change: opacity, transform;
+/* The floating bar and the phone dock keep clear of a notch and a home indicator. */
+.site-bar {
+  padding-top: env(safe-area-inset-top);
 }
 
-.char--space {
-  width: 0.28em;
+.site-dock {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
 }
 
-[data-hero-ready] .char {
-  animation: char-in 1s var(--ease-out-expo) forwards;
-  animation-delay: calc(var(--char-index) * 32ms + var(--char-base, 0ms));
-}
+.site-footer {
+  /* Room for the dock on a phone, where it covers the foot of the page. */
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
 
-@keyframes char-in {
-  to {
-    opacity: 1;
-    transform: none;
+  @media (width >= 48rem) {
+    padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
   }
 }
 
-/* Animated underline used on every outbound link. */
+.hero__inner {
+  padding-top: calc(7.5rem + env(safe-area-inset-top));
+  padding-bottom: 7rem;
+}
+
+.hero__name {
+  font-size: clamp(5rem, 13vw, 10.5rem);
+}
+
+/* Animated underline used on inline outbound links. */
 .link-underline {
   background-image: linear-gradient(currentcolor, currentcolor);
   background-position: 0 100%;
@@ -263,69 +282,32 @@
   background-size: 100% 1px;
 }
 
-/* Marquee track — duplicated content scrolls one full copy then resets. */
-.marquee-track {
-  animation: marquee var(--marquee-duration, 42s) linear infinite;
+/*
+ * The hero paragraph is the largest text on first paint. It fades from 0.35,
+ * never from 0: Chrome will not count a fully transparent element as an LCP
+ * candidate, which costs a flat second (see tests/unit/lcp.test.ts).
+ */
+.hero-intro {
+  animation: hero-intro 0.9s var(--ease-out-expo) both;
 }
 
-.marquee:hover .marquee-track {
-  animation-play-state: paused;
-}
-
-@keyframes marquee {
-  to {
-    transform: translate3d(-50%, 0, 0);
+@keyframes hero-intro {
+  from {
+    opacity: 0.35;
+    transform: translate3d(0, 0.75rem, 0);
   }
 }
 
-@keyframes pulse-ring {
-  0% {
-    transform: scale(0.85);
-    opacity: 0.9;
-  }
+.word-swap {
+  display: inline-block;
+  animation: word-swap 0.6s var(--ease-out-expo) both;
+}
 
-  100% {
-    transform: scale(2.4);
+@keyframes word-swap {
+  from {
     opacity: 0;
-  }
-}
-
-/* Film grain, layered over everything at very low opacity. */
-.grain::after {
-  content: '';
-  position: fixed;
-  inset: -50%;
-  z-index: 60;
-  pointer-events: none;
-  opacity: var(--grain-opacity);
-  background-image: var(--grain-url);
-  background-size: 180px 180px;
-  animation: grain-shift 6s steps(6) infinite;
-}
-
-@keyframes grain-shift {
-  0% {
-    transform: translate(0, 0);
-  }
-
-  20% {
-    transform: translate(-4%, 3%);
-  }
-
-  40% {
-    transform: translate(3%, -5%);
-  }
-
-  60% {
-    transform: translate(-2%, 4%);
-  }
-
-  80% {
-    transform: translate(5%, 2%);
-  }
-
-  100% {
-    transform: translate(0, 0);
+    transform: translate3d(0, 0.35em, 0);
+    filter: blur(4px);
   }
 }
 
@@ -345,18 +327,8 @@
     scroll-behavior: auto !important;
   }
 
-  [data-reveal] {
-    opacity: 1;
-    transform: none;
-    filter: none;
-  }
-
-  .char {
-    opacity: 1;
-    transform: none;
-  }
-
-  .grain::after {
-    display: none;
+  .hero-intro,
+  .word-swap {
+    animation: none;
   }
 }

@@ -1,7 +1,7 @@
 {
   "extends": "astro/tsconfigs/strictest",
   "include": [".astro/types.d.ts", "**/*.ts", "**/*.tsx", "**/*.astro"],
-  "exclude": ["dist", "node_modules", ".astro"],
+  "exclude": ["dist", "node_modules", ".astro", "src/components/liquid-glass"],
   "compilerOptions": {
     "strictNullChecks": true,
     "allowJs": false,
@@ -9,8 +9,13 @@
     "verbatimModuleSyntax": true,
     "moduleDetection": "force",
     "types": ["astro/client", "bun"],
+    "jsx": "react-jsx",
+    "jsxImportSource": "react",
     "paths": {
-      "~/*": ["./src/*"]
+      "~/*": ["./src/*"],
+      "@/components/liquid-glass": ["./types/liquid-glass/index.d.ts"],
+      "@/components/liquid-glass/*": ["./types/liquid-glass/*"],
+      "@/*": ["./src/*"]
     }
   }
 }
