@@ -69,11 +69,11 @@ export interface OpenSourceEntry {
 }
 
 export interface CvEdition {
-  /** Matches the `resume-<id>.typ` entry point and the released asset name. */
+  /** Matches the `resume-<id>.typ` entry point and the published PDF. */
   readonly id: 'en' | 'zh' | 'en-zh';
   /** Set in the language of the document itself, so it needs no gloss. */
   readonly label: string;
-  /** Path under `public/`, filled in by `bun run cv`. Never a GitHub URL. */
+  /** Stable URL published independently of the website. */
   readonly href: string;
 }
 
@@ -112,14 +112,6 @@ export interface Profile {
 
 /** Name used to mark the author's own entry in an author list. */
 export const SELF = 'Siqi Yang';
-
-/**
- * The site serves the CV itself. The `resume` repository is private, so its
- * release assets 404 for visitors; `bun run cv` vendors them into `public/cv/`
- * ahead of every build. Named for whoever ends up with the file in a downloads
- * folder, not for the release asset it came from.
- */
-const CV = '/cv/siqi-yang-cv';
 
 export const profile: Profile = {
   name: 'Siqi Yang',
@@ -175,9 +167,9 @@ export const profile: Profile = {
    * file, which is what most applications ask for.
    */
   cv: [
-    { id: 'en', label: 'English', href: `${CV}-en.pdf` },
-    { id: 'zh', label: '中文', href: `${CV}-zh.pdf` },
-    { id: 'en-zh', label: 'English + 中文', href: `${CV}-en-zh.pdf` },
+    { id: 'en', label: 'English', href: 'https://resume.siki.moe/resume-en.pdf' },
+    { id: 'zh', label: '中文', href: 'https://resume.siki.moe/resume-zh.pdf' },
+    { id: 'en-zh', label: 'English + 中文', href: 'https://resume.siki.moe/resume-en-zh.pdf' },
   ],
 
   email: 'you.siki@outlook.com',

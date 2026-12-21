@@ -33,7 +33,6 @@ jobs:
     uses: ./.github/workflows/verify.yml
     with:
       artifact: dist-${{ github.sha }}
-    secrets: inherit
 
   deploy:
     name: Deploy to siki.moe

@@ -12,10 +12,9 @@
   "packageManager": "bun@1.5.0",
   "scripts": {
     "dev": "astro dev",
-    "build": "bun run cv && astro build && bun run scripts/build-headers.ts",
+    "build": "astro build && bun run scripts/build-headers.ts",
     "preview": "astro preview",
     "serve": "bun run scripts/serve.ts",
-    "cv": "bun run scripts/sync-cv.ts",
     "assets": "bun run build && bun run scripts/generate-assets.ts",
     "fonts:cjk": "bun run scripts/fetch-cjk-font.ts",
     "fonts:italic": "bun run scripts/fetch-italic-font.ts",

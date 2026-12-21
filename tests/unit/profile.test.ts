@@ -1,6 +1,3 @@
-import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
-
 import { describe, expect, it } from 'vitest';
 
 import { profile, publicationsByYear, SELF } from '../../src/data/profile';
@@ -55,27 +52,12 @@ describe('links', () => {
 });
 
 describe('cv editions', () => {
-  it('names every file after the edition it holds, on this site', () => {
-    // The id is what the menu, the release asset, the vendored file and the
-    // Typst entry point all agree on; a drifting href is the failure to catch.
-    // The leading `/` is load-bearing too: the resume repository is private, so
-    // a GitHub release URL 404s for every visitor — that regression is what put
-    // a dead CV link on the site.
-    for (const edition of profile.cv) {
-      expect(edition.href, edition.label).toMatch(
-        new RegExp(`^/cv/[a-z0-9-]+-${edition.id}\\.pdf$`),
-      );
-    }
-  });
-
-  it('has every edition vendored into public/', () => {
-    // `bun run cv` writes these; the build copies `public/` verbatim. A missing
-    // file here is a 404 on the deployed site.
-    for (const edition of profile.cv) {
-      const file = join(process.cwd(), 'public', edition.href);
-      expect(existsSync(file), `${file} — run \`bun run cv\``).toBe(true);
-      expect(readFileSync(file).subarray(0, 5).toString(), edition.label).toBe('%PDF-');
-    }
+  it('links each menu label to its stable PDF in display order', () => {
+    expect(profile.cv).toEqual([
+      { id: 'en', label: 'English', href: 'https://resume.siki.moe/resume-en.pdf' },
+      { id: 'zh', label: '中文', href: 'https://resume.siki.moe/resume-zh.pdf' },
+      { id: 'en-zh', label: 'English + 中文', href: 'https://resume.siki.moe/resume-en-zh.pdf' },
+    ]);
   });
 });
 

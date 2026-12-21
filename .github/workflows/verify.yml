@@ -12,10 +12,6 @@ on:
         description: Name to upload the built dist/ under. Empty skips the upload.
         type: string
         default: ''
-    secrets:
-      CV_GITHUB_TOKEN:
-        description: Read access to yousiki/resume, so the build picks up the newest CV.
-        required: false
 
 permissions:
   contents: read
@@ -54,13 +50,8 @@ jobs:
       - name: Unit tests
         run: bun run test
 
-      # `public/cv/` is committed, so this builds without the secret — it just
-      # ships the CV as of the last `bun run cv` instead of the newest release.
-      # See scripts/sync-cv.ts, which warns and exits 0 when the copies are there.
       - name: Build
         run: bun run build
-        env:
-          CV_GITHUB_TOKEN: ${{ secrets.CV_GITHUB_TOKEN }}
 
       - name: Upload dist/
         if: inputs.artifact != ''

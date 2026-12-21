@@ -50,7 +50,3 @@
 
 /*.woff2
   Cache-Control: public, max-age=31536000, immutable
-
-# Revalidate even when visitors use a bookmarked CV link without a version.
-/cv/*
-  Cache-Control: public, max-age=0, must-revalidate
