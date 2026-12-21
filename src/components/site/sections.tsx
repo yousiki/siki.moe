@@ -12,7 +12,6 @@ import { toast } from '@/components/liquid-glass/glass-toast';
 import { profile, publicationsByYear, SELF, type Publication } from '../../data/profile';
 import { authorSegments, rangeLabel } from '../../utils/text';
 import type { Photo } from './Hero';
-import type { CvLink } from './Nav';
 import { Icon } from './icons';
 import { emphasise } from './text';
 
@@ -477,7 +476,7 @@ async function copyEmail(): Promise<void> {
   toast.success('Email address copied', { description: profile.email });
 }
 
-export function Contact({ cv }: { cv: readonly CvLink[] }) {
+export function Contact() {
   return (
     <section id="contact" className={`${SECTION} pb-36 md:pb-44`}>
       <p className="eyebrow tabular-nums">06 — Contact</p>
@@ -512,7 +511,7 @@ export function Contact({ cv }: { cv: readonly CvLink[] }) {
           <div className="mt-10">
             <p className="eyebrow">Curriculum vitae</p>
             <div className="mt-4 flex flex-wrap gap-2">
-              {cv.map((edition) => (
+              {profile.cv.map((edition) => (
                 <GlassButton
                   asChild
                   key={edition.id}

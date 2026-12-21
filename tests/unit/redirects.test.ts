@@ -3,12 +3,12 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
+import { profile } from '../../src/data/profile';
+
 /**
- * `public/_redirects` is applied by Cloudflare, and `bun run serve` — unlike
- * `_headers` — does not stand in for it, so nothing local ever exercises these
- * rules. They also point at anchors, which means a renamed section id breaks
- * them silently: the redirect still fires, and lands the visitor at the top of
- * the page instead of the section that replaced the URL they followed.
+ * Cloudflare applies `public/_redirects`. The local `bun run serve` ignores it.
+ * Check section ids here because a missing anchor still redirects successfully
+ * and silently leaves visitors at the top of the page.
  */
 const source = readFileSync('public/_redirects', 'utf8');
 
@@ -41,13 +41,22 @@ const sectionIds = new Set(
 );
 
 describe('legacy redirects', () => {
-  it('has rules at all', () => {
-    // A `_redirects` that parsed to nothing would pass every check below.
-    expect(rules.length).toBeGreaterThan(0);
+  it('redirects exactly the three former CV paths to their matching editions', () => {
+    const downloads = rules.filter((rule) => rule.from.startsWith('/cv/'));
+    expect(downloads).toHaveLength(profile.cv.length);
+    for (const { id, href } of profile.cv) {
+      expect(downloads).toContainEqual({
+        from: `/cv/siqi-yang-cv-${id}.pdf`,
+        to: href,
+        status: '301',
+      });
+    }
   });
 
-  it('sends every legacy path somewhere that exists on the page', () => {
-    for (const rule of rules) {
+  it('sends every other legacy path somewhere that exists on the page', () => {
+    const pages = rules.filter((rule) => !rule.from.startsWith('/cv/'));
+    expect(pages.length).toBeGreaterThan(0);
+    for (const rule of pages) {
       const anchor = rule.to.startsWith('/#') ? rule.to.slice(2) : null;
       if (anchor === null) {
         // The only non-anchor destination is the page itself.

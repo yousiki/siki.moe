@@ -3,15 +3,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { GlassToaster } from '@/components/liquid-glass/glass-toast';
 
 import { Hero, type Photo } from './Hero';
-import { Nav, SECTIONS, type CvLink, type SectionId } from './Nav';
+import { Nav, SECTIONS, type SectionId } from './Nav';
 import { Wallpaper } from './Wallpaper';
 import { About, Code, Contact, Footer, More, Papers, Path } from './sections';
 
 interface SiteProps {
   photos: { wide: Photo; tall: Photo; wideQuery: string; portrait: Photo };
   avatar: string;
-  /** CV editions with content-versioned links; computed at build time from the PDFs. */
-  cv: readonly CvLink[];
   buildDate: string;
 }
 
@@ -22,7 +20,7 @@ const NAVIGATION_LOCK_MS = 900;
  * The whole page, as one tree. It is rendered to HTML at build time, so it reads
  * completely without JavaScript; hydration is what wakes the glass.
  */
-export default function Site({ photos, avatar, cv, buildDate }: SiteProps) {
+export default function Site({ photos, avatar, buildDate }: SiteProps) {
   const [active, setActive] = useState<SectionId | null>(null);
   const lockedUntil = useRef(0);
 
@@ -69,7 +67,7 @@ export default function Site({ photos, avatar, cv, buildDate }: SiteProps) {
 
   return (
     <>
-      <Nav avatar={avatar} cv={cv} active={active} onNavigate={navigate} />
+      <Nav avatar={avatar} active={active} onNavigate={navigate} />
 
       <main id="main" className="relative isolate">
         <Wallpaper />
@@ -79,7 +77,7 @@ export default function Site({ photos, avatar, cv, buildDate }: SiteProps) {
         <Path />
         <More />
         <Code />
-        <Contact cv={cv} />
+        <Contact />
       </main>
 
       <Footer buildDate={buildDate} />

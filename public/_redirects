@@ -1,3 +1,8 @@
+# Keep bookmarked CV downloads working after moving the PDFs to resume.siki.moe.
+/cv/siqi-yang-cv-en.pdf     https://resume.siki.moe/resume-en.pdf     301
+/cv/siqi-yang-cv-zh.pdf     https://resume.siki.moe/resume-zh.pdf     301
+/cv/siqi-yang-cv-en-zh.pdf  https://resume.siki.moe/resume-en-zh.pdf  301
+
 # Routes the previous multi-page site served, pointed at the part of the single
 # page that absorbed them. Everything here 404s otherwise: the rebuild in
 # e32628c dropped the pages, and the assets-only Worker has no route left to

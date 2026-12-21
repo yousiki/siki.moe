@@ -102,7 +102,6 @@ bun run dev          # http://localhost:4321
 | `bun run test`         | Vitest unit tests                                     |
 | `bun run shots`        | Write review screenshots to `screenshots/`            |
 | `bun run assets`       | Regenerate `public/og.png` and the icons              |
-| `bun run cv`           | Pull the CV PDFs into `public/cv/`                    |
 | `bun run fonts:italic` | Rebuild the italic subset after italic text changes   |
 | `bun run kit:types`    | Regenerate declarations for the vendored glass kit    |
 | `bun run verify`       | Everything above that can fail CI, in order           |
@@ -145,21 +144,16 @@ and HTTPS, equal-contribution asterisks come with a matching note. Adding a pape
 is one object in the `publications` array; set `selected: true` to list it under the
 "Selected" filter.
 
-`profile.cv` lists three CV editions — English, 中文, and the bilingual document —
-offered from the menu in the bar ([`Nav.tsx`](src/components/site/Nav.tsx)) and
-as three buttons in the contact section. The site serves its own copies from `public/cv/`, because
-the [`resume`](https://github.com/yousiki/resume) repository they are built in is
-private and its release assets 404 for visitors:
-
-```bash
-bun run cv            # pull the latest release into public/cv/
-```
-
-`bun run build` runs it first, so a deploy always ships the newest CV it can
-reach. The PDFs are committed, like `public/og.png` — a build with no GitHub
-credentials keeps the vendored copies and only warns. `SKIP_CV_SYNC=1` skips the
-sync entirely. Authentication is `gh auth login` locally, or a `CV_GITHUB_TOKEN`
-repository secret in CI.
+The menu in the bar ([`Nav.tsx`](src/components/site/Nav.tsx)) and the contact
+section both read `profile.cv`. Each edition
+links directly to its stable PDF on `resume.siki.moe` —
+[English](https://resume.siki.moe/resume-en.pdf),
+[中文](https://resume.siki.moe/resume-zh.pdf) and
+[English + 中文](https://resume.siki.moe/resume-en-zh.pdf).
+Publishing a new CV requires no website rebuild. [`public/_redirects`](public/_redirects)
+keeps bookmarks to the three former `/cv/siqi-yang-cv-*.pdf` paths working
+with permanent redirects. Use `bunx wrangler dev --local` after building to check
+these redirects locally, since `bun run serve` only applies `_headers`.
 
 Regenerate the social card after changing the name, role, or palette:
 
@@ -264,9 +258,6 @@ Two repository secrets are required. `CLOUDFLARE_ACCOUNT_ID`, and a
 `CLOUDFLARE_API_TOKEN` holding Workers Scripts: Edit and Account Settings: Read
 on the account, plus Workers Routes: Edit and DNS: Edit on the `siki.moe` zone —
 the last one because `custom_domain` writes the DNS record itself.
-
-`CV_GITHUB_TOKEN` is optional, and a _build_ secret rather than a runtime one.
-Without it the build keeps the CV PDFs committed to `public/cv/` and only warns.
 
 `workers_dev` is off so the site answers on `siki.moe` and nowhere else;
 `preview_urls` has to then be turned back on explicitly, because it defaults to

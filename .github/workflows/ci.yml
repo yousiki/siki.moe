@@ -23,7 +23,6 @@ jobs:
     uses: ./.github/workflows/verify.yml
     with:
       artifact: dist-${{ github.sha }}
-    secrets: inherit
 
   preview:
     name: Upload preview version
