@@ -78,11 +78,14 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
+      # Runs even when nothing changed: an advisory `bun audit fix` cannot
+      # repair leaves the lockfile alone, and must still fail the run.
+      - name: Audit
+        run: bun audit
+
       - name: Verify fixes
         if: steps.changes.outputs.changed == 'true'
-        run: |
-          bun audit
-          bun run verify
+        run: bun run verify
 
       - name: Open or update pull request
         if: steps.changes.outputs.changed == 'true'
