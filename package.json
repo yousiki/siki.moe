@@ -61,5 +61,9 @@
     "typescript-eslint": "^8.74.0",
     "vitest": "^5.1.2",
     "wrangler": "^4.172.1"
+  },
+  "overrides": {
+    "css-select": "^7.0.0",
+    "css-what": "^8.1.0"
   }
 }

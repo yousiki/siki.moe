@@ -107,7 +107,10 @@ checks the project's TypeScript files. `baseUrl` has been removed; path aliases
 are explicitly relative. The Astro editor integration still needs TypeScript 6.
 
 For another update, run `bun run outdated`, update package ranges and `bun.lock`,
-then run `bun run verify` and `bun audit`. Update `.bun-version`, `packageManager`,
+then run `bun run verify` and `bun audit`. The `overrides` for `css-select` and
+`css-what` lift `svgo` (pulled in by Astro) past advisories its own ranges still
+allow; drop them once [svgo#2357](https://github.com/svg/svgo/pull/2357) is released
+and `bun audit` stays clean without them. Update `.bun-version`, `packageManager`,
 `engines`, and `.node-version` together when moving runtimes. Changes to animation,
 markup, or content should also be checked with `bun run shots` after building.
 
